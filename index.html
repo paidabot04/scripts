@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paida Bot — Скрипты продаж</title>
+<style>
+:root{
+  --bg:#f7f6f3;--surface:#fff;--surface2:#f0efe9;--border:#e2e0d8;--border2:#cccab8;
+  --text:#1a1917;--text2:#6b6960;--text3:#9b9890;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-border:#bfdbfe;--accent-text:#1d4ed8;
+  --success:#16a34a;--success-bg:#f0fdf4;--success-border:#bbf7d0;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-border:#fecaca;
+  --warn:#d97706;--warn-bg:#fffbeb;--warn-border:#fde68a;
+  --kz:#7c3aed;--kz-bg:#f5f3ff;--kz-border:#ddd6fe;
+  --radius:10px;--radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.header{background:var(--text);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:12px;flex-wrap:wrap}
+.header-logo{font-size:15px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.header-logo span{color:#60a5fa}
+.tab-row{display:flex;gap:3px;flex-wrap:wrap}
+.tab{font-size:12px;padding:6px 12px;border-radius:var(--radius-sm);border:none;background:transparent;color:rgba(255,255,255,.55);cursor:pointer;transition:all .15s;font-weight:500;white-space:nowrap}
+.tab:hover{background:rgba(255,255,255,.1);color:#fff}
+.tab.active{background:#2563eb;color:#fff}
+
+/* PAGES */
+.page{display:none;max-width:800px;margin:0 auto;padding:24px 16px 60px}
+.page.active{display:block}
+.page-title{font-size:20px;font-weight:700;margin-bottom:3px}
+.page-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.card-title{font-size:16px;font-weight:600;margin-bottom:12px}
+.divhr{border:none;border-top:1px solid var(--border);margin:12px 0}
+
+/* SPEECH STYLES */
+.say{background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 15px;line-height:1.75;font-size:14px;margin-bottom:10px;white-space:pre-wrap}
+.say-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:5px}
+.client-say{background:var(--danger-bg);border-left:3px solid var(--danger);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 15px;line-height:1.7;font-size:14px;font-style:italic;margin-bottom:10px}
+.client-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--danger);margin-bottom:5px}
+.answer-say{background:var(--success-bg);border-left:3px solid var(--success);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 15px;line-height:1.75;font-size:14px;margin-bottom:10px;white-space:pre-wrap}
+.answer-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--success);margin-bottom:5px}
+
+/* TIP / NOTE */
+.tip{font-size:13px;color:var(--text2);background:var(--surface2);border-radius:var(--radius-sm);padding:10px 13px;margin-bottom:10px;line-height:1.6}
+.tip b{color:var(--text)}
+.kbox{font-size:13px;background:var(--warn-bg);border:1px solid var(--warn-border);color:#92400e;border-radius:var(--radius-sm);padding:10px 13px;margin-bottom:10px;line-height:1.6}
+.kzbox{font-size:13px;background:var(--kz-bg);border:1px solid var(--kz-border);color:var(--kz);border-radius:var(--radius-sm);padding:10px 13px;margin-bottom:10px;line-height:1.6}
+.rules-box{background:var(--text);color:#fff;border-radius:var(--radius);padding:20px;margin:16px 0}
+.rules-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fbbf24;margin-bottom:14px}
+.rule{display:flex;gap:10px;margin-bottom:10px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.85)}
+.rule:last-child{margin-bottom:0}
+.rule b{color:#fff}
+
+/* STEP */
+.step-wrap{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.step-head{padding:11px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.step-num{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);min-width:52px}
+.step-name{font-size:13px;font-weight:700;color:var(--text)}
+.step-body{padding:16px;background:var(--surface)}
+
+/* SCENARIO GRID */
+.scen-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+@media(max-width:560px){.scen-grid{grid-template-columns:1fr}}
+.scen{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.scen-head{padding:7px 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.scen-head.yes{background:var(--success-bg);color:var(--success)}
+.scen-head.no{background:var(--danger-bg);color:var(--danger)}
+.scen-head.neutral{background:var(--accent-bg);color:var(--accent-text)}
+.scen-body{padding:10px 12px;font-size:13px;line-height:1.6;color:var(--text2)}
+
+/* INTERACTIVE SCRIPT */
+.prog-bar{display:flex;align-items:center;gap:4px;margin-bottom:20px;flex-wrap:wrap}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.prog-dot.a{background:var(--accent)}
+.prog-dot.d{background:var(--success)}
+.prog-lbl{font-size:11px;color:var(--text3);margin-left:4px}
+.prog-lbl.a{color:var(--accent);font-weight:600}
+.prog-lbl.d{color:var(--success)}
+.stage-badge{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.choice-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin:10px 0 7px}
+.choices{display:flex;flex-wrap:wrap;gap:7px}
+.choice{font-size:13px;padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;transition:all .15s;font-weight:500;text-align:left;line-height:1.4}
+.choice:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.choice.ci{border-color:var(--accent-border);color:var(--accent-text)}
+.choice.cs{border-color:var(--success-border);color:var(--success)}
+.choice.cd{border-color:var(--danger-border);color:var(--danger)}
+.back-btn{font-size:13px;color:var(--text2);background:none;border:none;cursor:pointer;padding:0;margin-bottom:14px;font-weight:500;display:flex;align-items:center;gap:4px}
+.back-btn:hover{color:var(--text)}
+.niche-tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border);margin-bottom:10px}
+
+/* NICHE SELECT */
+.niche-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;margin-bottom:14px}
+.nbtn{font-size:13px;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;text-align:left;transition:all .15s;font-weight:500;line-height:1.4}
+.nbtn:hover{border-color:var(--accent);color:var(--accent)}
+.nbtn.active{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-text);font-weight:600}
+.start-btn{font-size:14px;padding:11px 24px;border-radius:var(--radius-sm);border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;transition:background .15s}
+.start-btn:hover{background:#1d4ed8}
+
+/* GREETING BLOCK */
+.greet-box{background:var(--text);color:#fff;border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.greet-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fbbf24;margin-bottom:12px}
+.greet-say{background:rgba(255,255,255,.1);border-left:3px solid #fbbf24;border-radius:0 6px 6px 0;padding:12px 15px;font-size:14px;line-height:1.75;color:rgba(255,255,255,.95);white-space:pre-wrap;margin-bottom:8px}
+.greet-tip{font-size:12px;color:rgba(255,255,255,.6);line-height:1.5}
+
+/* DEMO BOTS */
+.demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.demo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.demo-nis{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)}
+.demo-name{font-size:13px;font-weight:600;color:var(--text)}
+.demo-link{font-size:12px;color:var(--accent);text-decoration:none;font-weight:500}
+.demo-link:hover{text-decoration:underline}
+
+/* COUNTER */
+.counter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.cnt-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;text-align:center;flex:1;min-width:100px}
+.cnt-num{font-size:28px;font-weight:700;color:var(--text);line-height:1}
+.cnt-lbl{font-size:11px;color:var(--text3);font-weight:500;margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.cnt-btn{font-size:13px;padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;font-weight:500;transition:all .15s;width:100%;margin-top:8px}
+.cnt-btn:hover{background:var(--surface2)}
+.cnt-btn.green{border-color:var(--success-border);color:var(--success)}
+.cnt-btn.red{border-color:var(--danger-border);color:var(--danger)}
+.cnt-btn.warn{border-color:var(--warn-border);color:var(--warn)}
+.cnt-btn.blue{border-color:var(--accent-border);color:var(--accent-text)}
+.reset-btn{font-size:12px;color:var(--text3);background:none;border:none;cursor:pointer;padding:4px 0;text-decoration:underline;display:block;margin-top:4px}
+.reset-btn:hover{color:var(--danger)}
+
+/* FAQ */
+.faq-search{width:100%;font-size:14px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);margin-bottom:16px;outline:none}
+.faq-search:focus{border-color:var(--accent)}
+.faq-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin:18px 0 7px}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:5px;overflow:hidden}
+.faq-q{font-size:14px;font-weight:600;padding:12px 15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--text);user-select:none}
+.faq-q:hover{background:var(--surface2)}
+.faq-q .arr{font-size:14px;color:var(--text3);transition:transform .2s;flex-shrink:0;margin-left:8px}
+.faq-q.open .arr{transform:rotate(180deg)}
+.faq-a{display:none;font-size:13px;padding:12px 15px;line-height:1.7;color:var(--text2);border-top:1px solid var(--border)}
+.faq-a.visible{display:block}
+.faq-a b{color:var(--text)}
+
+/* OBJ */
+.obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.obj-grid{grid-template-columns:1fr}}
+.obj-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px}
+.obj-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--danger);margin-bottom:5px}
+.obj-title{font-size:14px;font-weight:600;margin-bottom:9px}
+.obj-answer{font-size:13px;line-height:1.7;color:var(--text2)}
+.obj-answer b{color:var(--text)}
+
+/* CASES */
+.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.case-grid{grid-template-columns:1fr}}
+.case-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px}
+.case-nis{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-text);margin-bottom:3px}
+.case-name{font-size:14px;font-weight:700;margin-bottom:7px}
+.case-stat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.case-num{font-size:11px;background:var(--success-bg);color:var(--success);border:1px solid var(--success-border);padding:2px 8px;border-radius:20px;font-weight:600}
+.case-text{font-size:13px;color:var(--text2);line-height:1.6}
+.case-pitch{font-size:12px;font-style:italic;color:var(--accent-text);margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+
+/* GENERAL PAGE */
+.info-section{margin-bottom:20px}
+.info-section-title{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-bottom:10px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:560px){.profile-grid{grid-template-columns:1fr}}
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.profile-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.profile-head.green{color:var(--success)}
+.profile-head.red{color:var(--danger)}
+.profile-item{font-size:13px;line-height:1.6;color:var(--text2);padding:5px 0;border-bottom:1px solid var(--border);display:flex;gap:8px}
+.profile-item:last-child{border-bottom:none;padding-bottom:0}
+.profile-item b{color:var(--text)}
+.lpr-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+.lpr-table th{background:var(--surface2);padding:8px 12px;text-align:left;font-weight:600;border:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2)}
+.lpr-table td{padding:8px 12px;border:1px solid var(--border);color:var(--text2);line-height:1.5;vertical-align:top;background:var(--surface)}
+.lpr-table td b{color:var(--text)}
+.checklist{list-style:none}
+.checklist li{font-size:13px;padding:7px 0;border-bottom:1px solid var(--border);color:var(--text2);display:flex;gap:8px;line-height:1.5}
+.checklist li:last-child{border-bottom:none}
+.checklist li b{color:var(--text)}
+
+/* KP BLOCK */
+.copy-row{margin-top:8px}
+.copy-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-bottom:5px}
+.copy-box{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;flex-wrap:wrap}
+.copy-text{font-size:12px;color:var(--accent-text);word-break:break-all;flex:1;font-family:monospace}
+.copy-btn{font-size:12px;padding:5px 12px;border-radius:var(--radius-sm);border:1px solid var(--accent-border);background:var(--surface);color:var(--accent-text);cursor:pointer;font-weight:600;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.copy-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.wa-send-btn{display:inline-block;margin-top:6px;font-size:12px;padding:6px 12px;border-radius:var(--radius-sm);background:var(--success);color:#fff;text-decoration:none;font-weight:600;transition:background .15s}
+.wa-send-btn:hover{background:#15803d}
+.kp-block{background:var(--surface);border:1px solid var(--accent-border);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kp-text{font-size:13px;color:var(--text2);line-height:1.5}
+.kp-text b{color:var(--text);display:block;font-size:14px;margin-bottom:2px}
+.kp-btn{font-size:13px;padding:9px 16px;border-radius:var(--radius-sm);border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.kp-btn:hover{background:#1d4ed8}
+.wa-block{background:var(--success-bg);border:1px solid var(--success-border);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wa-btn{font-size:13px;padding:9px 16px;border-radius:var(--radius-sm);border:none;background:var(--success);color:#fff;cursor:pointer;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.wa-btn:hover{background:#15803d}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">Paida<span>Bot</span> · Скрипты</div>
+  <div class="tab-row">
+    <button class="tab active" onclick="showPage('general',this)">🗂 Общее</button>
+    <button class="tab" onclick="showPage('cold',this)">📞 Звонок</button>
+    <button class="tab" onclick="showPage('obj',this)">💬 Возражения</button>
+    <button class="tab" onclick="showPage('cases',this)">📊 Кейсы</button>
+    <button class="tab" onclick="showPage('demos',this)">🤖 Демо-боты</button>
+    <button class="tab" onclick="showPage('counter',this)">📈 Счётчик</button>
+    <button class="tab" onclick="showPage('faq',this)">❓ FAQ</button>
+  </div>
+</div>
+
+<!-- ===== GENERAL PAGE ===== -->
+<div class="page active" id="page-general">
+  <div class="page-title">Общая информация</div>
+  <div class="page-sub">Цели, портрет клиента, как определить ЛПР, чек-лист перед звонком</div>
+
+  <!-- ЦЕЛЬ -->
+  <div class="info-section">
+    <div class="card">
+      <div class="card-title">🎯 Цель менеджера на звонке</div>
+      <div class="say" style="margin-bottom:8px">Цель холодного звонка — <b>не продать</b>, а получить согласие на переписку в WhatsApp.\n\nЦель WhatsApp-переписки (МОП) — провести квалификацию и закрыть на созвон или встречу с менеджером по продажам.\n\nЦель менеджера по продажам — закрыть сделку.</div>
+      <div class="tip">💡 <b>Одна передача за раз.</b> Звонок → WA. WA → созвон. Не пытайся продать сразу на холодном звонке.</div>
+    </div>
+  </div>
+
+  <!-- ПРИВЕТСТВИЕ ДО ЗВОНКА -->
+  <div class="info-section">
+    <div class="info-section-title">📋 Как представляться</div>
+    <div class="greet-box">
+      <div class="greet-title">// Стандартное представление</div>
+      <div class="greet-say">"Добрый день, [имя]! Меня зовут [твоё имя], компания Paida Bot — занимаемся ИИ-ботами для бизнеса в Казахстане."</div>
+      <div class="greet-tip">Не говори «из Астаны» если звонишь в другой город — лучше просто «в Казахстане». Не говори «не хочу отвлекать» — это слабая позиция.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Варианты открытия по ситуации</div>
+      <div class="step-wrap" style="margin-bottom:8px">
+        <div class="step-head"><div class="step-num">Стандарт</div><div class="step-name">Тёплое открытие</div></div>
+        <div class="step-body">
+          <div class="say"><div class="say-lbl">// говоришь</div>"Добрый день, [имя]! Меня зовут [имя], компания Paida Bot — делаем ИИ-ботов для бизнеса. Вы занимаетесь [ниша]? Есть буквально 2 минуты — хочу показать как мы помогаем таким бизнесам не терять клиентов. Удобно?"</div>
+          <div class="tip">💡 Называй нишу клиента — это сразу показывает что ты знаешь о ком говоришь.</div>
+        </div>
+      </div>
+      <div class="step-wrap" style="margin-bottom:8px">
+        <div class="step-head"><div class="step-num">Секретарь</div><div class="step-name">Выход на ЛПР через секретаря</div></div>
+        <div class="step-body">
+          <div class="say"><div class="say-lbl">// говоришь</div>"Добрый день! Соедините, пожалуйста, с директором / с тем кто занимается рекламой и продажами."</div>
+          <div class="tip">💡 Не объясняй секретарю зачем — это лишнее. Уверенный тон, короткий запрос. Если спросят: "По вопросу автоматизации клиентского сервиса."</div>
+          <div class="scen-grid">
+            <div class="scen"><div class="scen-head yes">Соединяет</div><div class="scen-body">Переходишь к стандартному открытию.</div></div>
+            <div class="scen"><div class="scen-head no">Спрашивает "по какому вопросу"</div><div class="scen-body">"По вопросу автоматизации входящих от клиентов — это актуально для вашего бизнеса, хочу уточнить пару моментов с руководителем."</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="step-wrap">
+        <div class="step-head"><div class="step-num">Казахский</div><div class="step-name">Клиент отвечает на казахском</div></div>
+        <div class="step-body">
+          <div class="kzbox">🇰🇿 <b>Клиент ответил по-казахски</b> — не паникуй. Скорее всего понимает русский. Вот что делать:</div>
+          <div class="scen-grid">
+            <div class="scen"><div class="scen-head yes">Вариант 1 — продолжай по-русски</div><div class="scen-body">Большинство казахстаноязычных бизнесменов понимают русский. Продолжай спокойно по-русски — если не понимает, сам скажет.</div></div>
+            <div class="scen"><div class="scen-head neutral">Вариант 2 — ключевые фразы</div><div class="scen-body"><b>Сәлем!</b> — Привет<br><b>Уақытыңыз барма?</b> — Есть время?<br><b>Маңызды ақпарат</b> — Важная информация<br><b>WhatsApp-та жазамын</b> — Напишу в WhatsApp<br><b>Менеджер хабарласады</b> — Менеджер свяжется</div></div>
+          </div>
+          <div class="tip" style="margin-top:8px">💡 <b>Главная цель при казахском ответе</b> — получить согласие на переписку в WA. Напиши в WA сам первым: наш МОП-бот на казахском работает хорошо и подхватит клиента.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОРТРЕТ ЦА -->
+  <div class="info-section">
+    <div class="info-section-title">👤 Портрет клиента</div>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <div class="profile-head green">✅ Целевой клиент</div>
+        <div class="profile-item"><span>📍</span><div>МСБ Казахстан, выручка <b>от 1 млн тг/мес</b></div></div>
+        <div class="profile-item"><span>💬</span><div>Входящие через <b>WhatsApp / Instagram</b></div></div>
+        <div class="profile-item"><span>📈</span><div>Есть таргет или <b>от 30 заявок/мес</b></div></div>
+        <div class="profile-item"><span>🧠</span><div>Слышал об ИИ, <b>открыт к новому</b></div></div>
+        <div class="profile-item"><span>🏢</span><div>Услуги, розница, опт, <b>производство</b></div></div>
+        <div class="profile-item"><span>😤</span><div>Теряет клиентов из-за <b>долгих ответов</b></div></div>
+        <div class="profile-item"><span>🔁</span><div>Есть <b>повторные клиенты</b> или база</div></div>
+      </div>
+      <div class="profile-card">
+        <div class="profile-head red">❌ Не наш клиент</div>
+        <div class="profile-item"><span>💸</span><div>Кассовые разрывы, <b>кредиты</b></div></div>
+        <div class="profile-item"><span>📉</span><div>Нет трафика, <b>нет рекламы</b></div></div>
+        <div class="profile-item"><span>🚫</span><div>Отрицает ИИ, <b>не верит вообще</b></div></div>
+        <div class="profile-item"><span>💭</span><div>Ждёт <b>100% гарантий</b> роста</div></div>
+        <div class="profile-item"><span>⏳</span><div>Нет времени <b>на внедрение</b></div></div>
+        <div class="profile-item"><span>📞</span><div>Только <b>звонки</b>, переписки нет</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЛВР vs ЛПР -->
+  <div class="info-section">
+    <div class="info-section-title">🔑 ЛВР и ЛПР — как определить</div>
+    <div class="card">
+      <table class="lpr-table">
+        <thead>
+          <tr><th>Кто</th><th>Признаки</th><th>Как общаться</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>ЛПР</b><br><span style="color:var(--success);font-size:11px">Принимает решение</span></td>
+            <td>Говорит "я решаю", "это мой бизнес", "я директор/владелец". Может сказать "да" без согласования.</td>
+            <td>Работай напрямую. Показывай ROI и экономию. Предлагай созвон с Рустамом.</td>
+          </tr>
+          <tr>
+            <td><b>ЛВР</b><br><span style="color:var(--warn);font-size:11px">Влияет на решение</span></td>
+            <td>Говорит "надо согласовать", "я передам директору", "это решает партнёр". Маркетолог, РОП, зам.</td>
+            <td>Не теряй контакт. Дай материалы для передачи. Спроси: "Когда удобно поговорить с тем кто решает?"</td>
+          </tr>
+          <tr>
+            <td><b>Секретарь</b><br><span style="color:var(--danger);font-size:11px">Фильтр</span></td>
+            <td>Не называет должность, говорит "я передам", не может ответить на вопросы о бизнесе.</td>
+            <td>Не объясняй суть. Попроси соединить с директором/руководителем отдела продаж.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="kbox">📌 <b>Ключевой вопрос для выявления ЛПР:</b> «Вы единственный кто принимает решение по этому вопросу, или есть ещё кто-то — партнёр, руководитель?» — задавать до презентации, не после.</div>
+    </div>
+  </div>
+
+  <!-- ЧЕКЛИСТ -->
+  <div class="info-section">
+    <div class="info-section-title">✅ Чек-лист перед звонком</div>
+    <div class="card">
+      <ul class="checklist">
+        <li><span>1️⃣</span><div>Открыть карточку клиента в базе — <b>знать нишу и город</b></div></li>
+        <li><span>2️⃣</span><div>Выбрать нишу в скрипте → <b>кейс подставится автоматически</b></div></li>
+        <li><span>3️⃣</span><div>Проверить — есть ли <b>демо-бот под эту нишу</b> (вкладка Демо)</div></li>
+        <li><span>4️⃣</span><div>Держать наготове <b>ссылку на КП</b> — если попросят сразу</div></li>
+        <li><span>5️⃣</span><div>Держать наготове <b>номер WA для передачи</b>: +7 707 146 15 00</div></li>
+        <li><span>6️⃣</span><div>Настрой: цель звонка — <b>не продать, а получить WA-контакт</b></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ГОРЯЧИЙ КЛИЕНТ -->
+  <div class="info-section">
+    <div class="card">
+      <div class="card-title">🔥 Признаки горячего клиента — сразу на МОП</div>
+      <ul class="checklist">
+        <li><span>✅</span><div>Сам спрашивает цену или сроки в первых фразах</div></li>
+        <li><span>✅</span><div>Говорит "мы как раз ищем что-то подобное"</div></li>
+        <li><span>✅</span><div>Спрашивает "а вы работали с [его ниша]?"</div></li>
+        <li><span>✅</span><div>Сам предлагает созвониться или встретиться</div></li>
+        <li><span>✅</span><div>Говорит "у нас сейчас проблема с обработкой заявок"</div></li>
+      </ul>
+      <div class="kbox" style="margin-top:10px">🔥 <b>При горячем клиенте</b> — не иди по скрипту. Сразу: «Отлично, я сейчас напишу вам в WA, наш менеджер свяжется в течение 5 минут и покажет всё конкретно под вас.»</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COLD CALL PAGE ===== -->
+<div class="page" id="page-cold">
+  <div id="script-app"></div>
+</div>
+
+<!-- ===== OBJECTIONS PAGE ===== -->
+<div class="page" id="page-obj">
+  <div class="page-title">Возражения клиентов</div>
+  <div class="page-sub">Готовые ответы. Клиент → красный, ответ → зелёный.</div>
+  <div class="obj-grid" id="obj-grid"></div>
+</div>
+
+<!-- ===== CASES PAGE ===== -->
+<div class="page" id="page-cases">
+  <div class="page-title">Кейсы клиентов</div>
+  <div class="page-sub">Реальные клиенты — апрель 2026. Серые — ниши в работе, кейсы появятся позже.</div>
+  <div class="case-grid" id="case-grid"></div>
+</div>
+
+<!-- ===== DEMOS PAGE ===== -->
+<div class="page" id="page-demos">
+  <div class="page-title">Демо-боты</div>
+  <div class="page-sub">Показывай клиенту подходящий бот по его нише. Все демо в Telegram — бесплатная регистрация. У клиента в итоге будет в WhatsApp и Instagram на его рабочем номере.</div>
+
+  <div class="kzbox" style="margin-bottom:16px">
+    ❓ <b>Клиент спрашивает: "А почему в Telegram, а не в WhatsApp?"</b><br><br>
+    Ответ: «Демо мы показываем в Telegram — там регистрация бесплатная, можем сделать быстро. В рабочей версии бот будет в вашем WhatsApp и Instagram на вашем номере — всё как вам нужно.»
+  </div>
+
+  <div class="say" style="margin-bottom:16px"><div class="say-lbl">// фраза в звонке</div>"Хотите — прямо сейчас скину вам демо-бот по вашей нише в Telegram? Нажимаете START — и видите как это работает вживую. Занимает минуту."</div>
+
+  <div class="demo-grid" id="demo-grid"></div>
+
+  <div class="divhr"></div>
+
+  <!-- WA ЛИДОРУБ -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">📱 Наш бот-лидоруб в WhatsApp</div>
+    <div class="tip">Если клиент хочет увидеть как мы сами используем бот — отправь ему эту ссылку. Он откроет WA и сам пообщается с ботом.</div>
+    <div class="copy-row">
+      <div class="copy-label">wa.me ссылка для отправки клиенту</div>
+      <div class="copy-box">
+        <span class="copy-text" id="wa-link">https://wa.me/77071461500</span>
+        <button class="copy-btn" onclick="copyText('wa-link',this)">Копировать</button>
+      </div>
+      <a class="wa-btn" href="https://wa.me/77071461500" target="_blank" style="display:inline-block;margin-top:8px">Открыть самому →</a>
+    </div>
+  </div>
+
+  <!-- КП -->
+  <div class="card">
+    <div class="card-title">📄 КП — коммерческое предложение</div>
+    <div class="tip">Отправляй <b>только если клиент попросил</b> или после квалификации. Уточни: «Вам удобнее получить в WhatsApp или на почту?»</div>
+    <div class="copy-row">
+      <div class="copy-label">Ссылка на КП — скопируй и отправь в WA/почту</div>
+      <div class="copy-box">
+        <span class="copy-text" id="kp-link">https://res.cloudinary.com/djepk3uzr/image/upload/v1778493848/KP_Paida_bot_777_qpjud1.pdf</span>
+        <button class="copy-btn" onclick="copyText('kp-link',this)">Копировать</button>
+      </div>
+      <a class="kp-btn" href="https://res.cloudinary.com/djepk3uzr/image/upload/v1778493848/KP_Paida_bot_777_qpjud1.pdf" target="_blank" style="display:inline-block;margin-top:8px">Открыть КП →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COUNTER PAGE ===== -->
+<div class="page" id="page-counter">
+  <div class="page-title">Счётчик звонков</div>
+  <div class="page-sub">Нажимай кнопку после каждого звонка. Сохраняется в браузере до ручного сброса.</div>
+  <div class="counter-row" id="counter-row"></div>
+  <div class="card" style="margin-top:4px">
+    <div class="card-title">Сегодня</div>
+    <div id="counter-summary" style="font-size:14px;color:var(--text2);line-height:1.8"></div>
+    <button class="reset-btn" onclick="resetCounter()">Сбросить счётчик</button>
+  </div>
+  <div class="tip" style="margin-top:8px">💡 Норма: <b>40–60 звонков в день</b>. Из них ~10–15% согласятся получить WA. Из тех ~30–40% дойдут до МОП.</div>
+</div>
+
+<!-- ===== FAQ PAGE ===== -->
+<div class="page" id="page-faq">
+  <div class="page-title">FAQ для менеджера</div>
+  <div class="page-sub">Ответы на частые вопросы от клиентов</div>
+  <input class="faq-search" type="text" placeholder="Поиск..." oninput="filterFaq(this.value)">
+  <div id="faq-list"></div>
+</div>
+
+<script>
+// ====== NAV ======
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ====== NICHES ======
+const NICHES={
+  kids:   {label:"Детский центр",   pitch:"Детский центр Bala Boom — бот обработал более 1000 обращений за апрель, принял 200+ заявок автоматически. Менеджер получал уже готовых клиентов."},
+  horeca: {label:"HoReCa / общепит",pitch:"Оптовый поставщик I HoReCa — бот собирает заказы и сохраняет данные клиентов без участия менеджера. Почти 1000 выполненных действий за месяц при 91 диалоге."},
+  print:  {label:"Типография",      pitch:"Типография ТОП Алматы — бот сам рассчитывает стоимость флаеров, баннеров и коробок прямо в WhatsApp. Менеджер подключается только к готовым заявкам."},
+  pack:   {label:"Производство / упаковка",pitch:"Полиграф Сервис Уральск — бот принял 380+ запросов за месяц, квалифицировал каждый по типу продукции и передал менеджеру готовый лид."},
+  paint:  {label:"Розница / стройматериалы",pitch:"Магазин красок Tikkurila (GSLeader) — бот консультирует по ценам, уведомляет менеджера о горячих клиентах. 93 диалога, работает без выходных."},
+  design: {label:"Услуги / дизайн", pitch:"Дизайн-агентство ArtMagik — бот квалифицирует входящие и собирает данные клиента до того, как менеджер берёт трубку."},
+  gates:  {label:"Производство на заказ",pitch:"Бест Ворота — бот отвечает на вопросы 24/7, собирает параметры заказа и передаёт готовую заявку замерщику."},
+  metal:  {label:"Опт / металл",    pitch:"Royal Металл Астана — бот принимает запросы на металлопрокат, узнаёт параметры и объём, уведомляет менеджера с готовыми данными."},
+  trans:  {label:"Логистика / транспорт",pitch:"JEBE Транс — два бота: один заполняет таблицу рейсов от клиентов автоматически, второй отвечает как диспетчер в WhatsApp. Рутина убрана полностью."},
+  dent:   {label:"Стоматология / медицина",pitch:"Стоматология СауТис — бот записывает пациентов, отправляет напоминания и отвечает на вопросы 24/7. Администратор занимается только сложными случаями."},
+  fitness:{label:"Фитнес / спорт",  pitch:"В фитнес-клубах бот принимает заявки на пробные занятия, отвечает по расписанию и записывает клиентов 24/7."},
+  edu:    {label:"Школы / обучение",pitch:"В учебных центрах бот обрабатывает лиды с рекламы и доводит до записи на пробный урок — ни один лид не теряется."},
+  food:   {label:"Доставка / еда",  pitch:"В сервисах доставки бот принимает заказы, уточняет состав и адрес, передаёт оператору — работает в пиковые часы без задержек."},
+  beauty: {label:"Салон красоты",   pitch:"В салонах красоты бот ведёт запись, отправляет напоминания и отвечает по прайсу — мастера занимаются своей работой, не телефоном."},
+  realty: {label:"Недвижимость",    pitch:"В агентствах недвижимости бот квалифицирует заявки, уточняет бюджет и параметры, передаёт риелтору тёплого клиента с данными."},
+  auto:   {label:"Авто / сервис",   pitch:"В автосервисах бот принимает заявки на ремонт, уточняет марку и проблему, записывает без ожидания на линии."},
+  other:  {label:"➕ Другая ниша",   pitch:"У нас опыт с разными нишами — в каждом случае строим бота под конкретные задачи. Менеджер покажет как это работает именно в вашей сфере."},
+};
+
+const STEPS=["Открытие","Квалификация","Ценность","Передача МОП","Готово"];
+const DEMOS=[
+  {nis:"Детский центр",name:"Bala Boom — Астана",link:"https://t.me/balaboom_bot",niche:"kids"},
+  {nis:"Металлопрокат",name:"Royal Stroy — Астана",link:"https://t.me/royal_stroy_kz_bot",niche:"metal"},
+  {nis:"Краски / розница",name:"GSLeader Tikkurila — Алматы",link:"https://t.me/gsleader_kraski_bot",niche:"paint"},
+  {nis:"Типография",name:"Polygraph — Алматы",link:"https://t.me/polyghaph_almaty_bot",niche:"print"},
+  {nis:"Стоматология",name:"СауТис — Актобе",link:"https://t.me/sautis_aktobe_04_bot",niche:"dent"},
+  {nis:"HoReCa / общепит",name:"Horeca Astana",link:"https://t.me/horeca_astana_bot",niche:"horeca"},
+  {nis:"База отдыха",name:"Green Land — Актобе",link:"https://t.me/green_land_aktobe_bot",niche:"other"},
+  {nis:"Ворота на заказ",name:"Бест Ворота — Актобе/Астана",link:"https://t.me/best_vorota_04_bot",niche:"gates"},
+  {nis:"Логистика",name:"JEBE Транс — Алматы",link:"https://t.me/jebe_trans_bot",niche:"trans"},
+];
+
+// ====== SCRIPT DATA ======
+let history=[], current="niche_select", selectedNiche="";
+
+const SCRIPTS={
+  niche_select:{stage:"Подготовка",stepIdx:0,title:"Выбери нишу клиента",isNicheSelect:true,
+    tip:"Выбери нишу — кейс и демо-бот подставятся автоматически в нужный момент.",choices:[]},
+  start:{stage:"Этап 1 — Открытие",stepIdx:0,title:"Выход на ЛПР",
+    speech:`"Добрый день, [имя]! Меня зовут [твоё имя], компания Paida Bot — делаем ИИ-ботов для бизнеса.\n\nВы занимаетесь [ниша]? Есть буквально 2 минуты — хочу показать как мы помогаем таким бизнесам не терять клиентов. Удобно?"`,
+    tip:"Уверенно, без извинений. Не говори 'не хочу отвлекать'. Называй нишу клиента — это цепляет.",
+    choices:[
+      {label:"✅ Да, слушаю",next:"qualify",cls:"ci"},
+      {label:"⏱ Нет времени / занят",next:"no_time"},
+      {label:"❓ Что за компания?",next:"who_are_you"},
+      {label:"🚫 Нам не нужно",next:"not_needed"},
+      {label:"📵 Положил трубку",next:"hung_up",cls:"cd"},
+    ]},
+  qualify:{stage:"Этап 2 — Квалификация",stepIdx:1,title:"Выявление боли",
+    speech:`"Отлично. Скажите — у вас сейчас как обрабатываются входящие от клиентов? WhatsApp, Instagram — кто отвечает?"`,
+    tip:"Один вопрос — и слушай. Не перебивай. Пауза работает на тебя.",
+    choices:[
+      {label:"👤 Менеджер / сам отвечаю",next:"pain_manager"},
+      {label:"🤖 Уже есть бот или CRM",next:"has_bot"},
+      {label:"📉 Мало заявок, не актуально",next:"low_volume"},
+    ]},
+  pain_manager:{stage:"Этап 2 — Боль",stepIdx:1,title:"Боль: ручная обработка",
+    speech:`"Понятно. А ночью или в выходные — кто отвечает? Бывает что клиент написал, не дождался и ушёл к другому?"`,
+    tip:"Пауза после вопроса. Большинство скажут 'да, бывает' — это твой вход.",
+    choices:[
+      {label:"😔 Да, такое бывает",next:"value_pitch",cls:"ci"},
+      {label:"😊 Нет, справляемся нормально",next:"challenge_cope"},
+    ]},
+  value_pitch:{stage:"Этап 3 — Ценность",stepIdx:2,title:"Презентация + кейс",isValuePitch:true,
+    tip:"Один кейс по их нише. Говори про результат, не про функции. Пауза после кейса.",
+    showDemo:true,
+    choices:[
+      {label:"🤔 Интересно, расскажите подробнее",next:"transfer_mop",cls:"ci"},
+      {label:"💰 Сколько стоит?",next:"price_objection"},
+      {label:"🤷 Нам не подойдёт",next:"not_fit"},
+      {label:"⏳ Подумаю / не сейчас",next:"later"},
+    ]},
+  transfer_mop:{stage:"Этап 4 — Передача МОП",stepIdx:3,title:"Переход к МОП",
+    speech:`"Отлично. Я сейчас напишу вам в WhatsApp — наш менеджер покажет живые примеры конкретно под ваш бизнес и ответит на все вопросы. Номер у меня есть — вам удобно получить сообщение прямо сейчас?"`,
+    tip:"Не продавай дальше — ты выполнил задачу. Получи согласие и сразу пиши МОПу.",
+    kbox:`МОП пишет в WA сразу после звонка:\n\n«Здравствуйте, [имя]! Это команда Paida Bot — вам сейчас звонили 👋\nДавайте покажу как это работает конкретно для вашего бизнеса. Удобно пообщаться?»`,
+    kboxWa:true,
+    choices:[
+      {label:"✅ Да, напишите",next:"success",cls:"cs"},
+      {label:"📅 Лучше перезвоните позже",next:"callback"},
+    ]},
+  success:{stage:"✓ Лид передан",stepIdx:4,title:"Завершено успешно",
+    speech:`"Хорошо, [имя]. Сейчас напишем в WhatsApp. Менеджер ответит в течение нескольких минут. Удачного дня!"`,
+    tip:"Зафиксировать в базе: имя, ниша, город. МОП пишет не позже 5 минут после звонка. Нажми +1 в счётчике.",
+    choices:[{label:"🔄 Начать заново",next:"niche_select",cls:"ci"}]},
+  price_objection:{stage:"Возражение — цена",stepIdx:2,title:"Клиент спрашивает цену",
+    speech:`"Разработка от 200 000 тенге — разовая оплата. Плюс обслуживание от 50 000 в месяц.\n\nЕсли сравнить с зарплатой менеджера — бот окупается за 2–3 месяца и работает 24/7.\n\nТочную цифру под ваш объём посчитает менеджер. Напишу вам в WhatsApp — покажет всё на вашем примере?"`,
+    tip:"Цену называй спокойно. Не торгуйся сам — это задача МОП.",
+    choices:[
+      {label:"😬 Дорого",next:"too_expensive"},
+      {label:"👍 Понятно, интересно",next:"transfer_mop",cls:"ci"},
+    ]},
+  too_expensive:{stage:"Возражение — дорого",stepIdx:2,title:"Дорого",
+    speech:`"Понимаю. Давайте так: менеджер покажет конкретно под ваш бизнес — что войдёт, сколько займёт и когда окупится. Без обязательств.\n\nНапишу в WhatsApp — займёт 10 минут?"`,
+    tip:"Не давай скидку. Не торгуйся. Задача — передать МОПу.",
+    choices:[
+      {label:"✅ Ладно, напишите",next:"transfer_mop",cls:"ci"},
+      {label:"❌ Нет, не интересно",next:"final_no",cls:"cd"},
+    ]},
+  no_time:{stage:"Возражение — нет времени",stepIdx:0,title:"Нет времени",
+    speech:`"Понял, не буду задерживать. Когда удобно перезвонить — сегодня после обеда или завтра утром?"`,
+    tip:"Не уходи без конкретного времени. Без него — 90% не перезвонят.",
+    choices:[
+      {label:"📅 Называет время",next:"callback_scheduled",cls:"cs"},
+      {label:"❌ Не нужно",next:"final_no",cls:"cd"},
+    ]},
+  who_are_you:{stage:"Возражение — кто вы",stepIdx:0,title:"Не знают компанию",
+    speech:`"Paida Bot — делаем ИИ-ботов для бизнеса в Казахстане. Боты отвечают клиентам в WhatsApp и Instagram 24/7, принимают заявки, не дают им теряться.\n\nРаботаем с детскими центрами, типографиями, транспортными компаниями, магазинами — более 10 клиентов по Казахстану.\n\nВам актуальна тема автоматизации входящих?"`,
+    tip:"Коротко и конкретно. Всегда заканчивай вопросом.",
+    choices:[
+      {label:"✅ Да, интересно",next:"qualify",cls:"ci"},
+      {label:"❌ Нет",next:"final_no",cls:"cd"},
+    ]},
+  not_needed:{stage:"Возражение — не нужно",stepIdx:0,title:"Не нужно",
+    speech:`"Понял. А как сейчас обрабатываете входящие — успеваете отвечать всем, в том числе вечером и в выходные?"`,
+    tip:"Один уточняющий вопрос — потом отпусти если нет интереса.",
+    choices:[
+      {label:"😊 Да, всё хорошо",next:"final_no",cls:"cd"},
+      {label:"😔 Ну бывает теряем...",next:"value_pitch",cls:"ci"},
+    ]},
+  has_bot:{stage:"Возражение — уже есть бот",stepIdx:1,title:"Уже есть бот или CRM",
+    speech:`"Отлично, значит понимаете ценность автоматизации. Наш ИИ понимает свободный текст и голос, работает по вашим скриптам, интегрируется с любой CRM.\n\nМногие клиенты пришли к нам именно от простых кнопочных ботов. Что сейчас не устраивает в вашем решении?"`,
+    tip:"Не критикуй их решение. Задай вопрос — пусть сами назовут слабое место.",
+    choices:[
+      {label:"🔍 Называет проблему",next:"value_pitch",cls:"ci"},
+      {label:"✔️ Всё устраивает",next:"final_no",cls:"cd"},
+    ]},
+  low_volume:{stage:"Возражение — мало заявок",stepIdx:1,title:"Мало заявок",
+    speech:`"Понял. А если заявок станет больше — есть кто обрабатывать?\n\nМногие наши клиенты думали что справятся сами, потом оказалось что теряют клиентов ночью и в выходные. Хочу показать как это выглядит конкретно в вашей нише — за 10 минут в WhatsApp?"`,
+    tip:"Сей зерно на будущее. Задача — передать контакт МОПу.",
+    choices:[
+      {label:"✅ Ладно, давайте",next:"transfer_mop",cls:"ci"},
+      {label:"❌ Нет, не нужно",next:"final_no",cls:"cd"},
+    ]},
+  challenge_cope:{stage:"Возражение — справляемся",stepIdx:1,title:"Справляемся сами",
+    speech:`"Хорошо. А в нерабочее время — ночью, в воскресенье?\n\nПо нашей практике бизнесы теряют 20–30% заявок именно тогда — клиент написал, не дождался, ушёл к другому. Именно это и закрывает бот."`,
+    tip:"Нерабочее время — болит почти у всех. Не отступай после первого 'всё хорошо'.",
+    choices:[
+      {label:"😔 Да, это есть",next:"value_pitch",cls:"ci"},
+      {label:"❌ Нет, нам не актуально",next:"final_no",cls:"cd"},
+    ]},
+  not_fit:{stage:"Возражение — не подойдёт",stepIdx:2,title:"Не подойдёт",
+    speech:`"Понял. А что именно вызывает сомнение?\n\nМы работаем с очень разными нишами — транспорт, производство, розница, услуги. Каждый бот строим индивидуально под задачи бизнеса.\n\nМенеджер покажет конкретно под вас, без обязательств."`,
+    tip:"Выясни конкретное возражение. 'Не подойдёт' — это незнание, не отказ.",
+    choices:[
+      {label:"✅ Хорошо, пусть напишет",next:"transfer_mop",cls:"ci"},
+      {label:"❌ Нет, не интересно",next:"final_no",cls:"cd"},
+    ]},
+  later:{stage:"Возражение — не сейчас",stepIdx:2,title:"Подумаю / не сейчас",
+    speech:`"Конечно, не тороплю. Давайте я напишу вам в WhatsApp — менеджер скинет конкретный пример под вашу нишу. Посмотрите когда будет время, без давления."`,
+    tip:"Давай что-то конкретное — пример под нишу. Не уходи с пустыми руками.",
+    choices:[
+      {label:"✅ Хорошо, напишите",next:"transfer_mop",cls:"ci"},
+      {label:"❌ Не надо",next:"final_no",cls:"cd"},
+    ]},
+  callback:{stage:"Перезвон",stepIdx:3,title:"Договорились перезвонить",
+    speech:`"Хорошо. Завтра утром или после обеда — как вам удобнее?"`,
+    tip:"Альтернатива из двух слотов — не 'когда удобно'. Иначе не перезвонит.",
+    choices:[{label:"📅 Называет время — фиксируем",next:"callback_scheduled",cls:"cs"}]},
+  callback_scheduled:{stage:"✓ Перезвон",stepIdx:4,title:"Договорились",
+    speech:`"Отлично, [имя]. Позвоню [день] в [время]. Хорошего дня!"`,
+    tip:"Зафиксировать в базе. Поставить напоминание. МОП должен знать.",
+    choices:[{label:"🔄 Начать заново",next:"niche_select",cls:"ci"}]},
+  hung_up:{stage:"Завершено",stepIdx:4,title:"Положил трубку",
+    speech:"Звонок завершён без диалога.",
+    tip:"Через 2–3 дня — новая попытка с другим открытием. Пометить в базе.",
+    choices:[{label:"🔄 Начать заново",next:"niche_select",cls:"ci"}]},
+  final_no:{stage:"Завершено",stepIdx:4,title:"Клиент отказал",
+    speech:`"Понял, [имя]. Спасибо за время. Если ситуация изменится — мы здесь. Хорошего дня!"`,
+    tip:"Уходи достойно. Пометить в базе: причина отказа, ниша. Вернуться через 2–3 месяца.",
+    choices:[{label:"🔄 Начать заново",next:"niche_select",cls:"ci"}]},
+};
+
+function getNicheCase(){
+  return selectedNiche&&NICHES[selectedNiche]?NICHES[selectedNiche].pitch
+    :"У нас есть кейсы в вашей нише — менеджер покажет подробно в WhatsApp.";
+}
+function getNicheDemo(){
+  if(!selectedNiche) return "";
+  const d=DEMOS.find(x=>x.niche===selectedNiche);
+  if(!d) return "";
+  return `<div class="kbox" style="margin-top:10px">🤖 <b>Демо-бот для этой ниши:</b> <a href="${d.link}" target="_blank" style="color:var(--accent-text);font-weight:600">${d.name}</a><br><span style="font-size:12px">Скинь клиенту ссылку: нажать START и написать первым — увидит как работает вживую.</span></div>`;
+}
+
+function renderScript(){
+  const node=SCRIPTS[current];
+  const app=document.getElementById('script-app');
+
+  const dots=STEPS.map((s,i)=>{
+    let dc=i<node.stepIdx?'d':(i===node.stepIdx?'a':'');
+    let lc=i<node.stepIdx?'d':(i===node.stepIdx?'a':'');
+    const sep=i<STEPS.length-1?'<span style="font-size:10px;color:var(--border2);margin:0 2px">›</span>':'';
+    return `<div class="prog-dot ${dc}"></div><span class="prog-lbl ${lc}">${s}</span>${sep}`;
+  }).join('');
+
+  const backBtn=history.length>0?`<button class="back-btn" onclick="goBack()">← Назад</button>`:'';
+
+  let body='';
+  if(node.isNicheSelect){
+    const nbtns=Object.entries(NICHES).map(([k,v])=>
+      `<button class="nbtn${selectedNiche===k?' active':''}" onclick="selectNiche('${k}')">${v.label}</button>`
+    ).join('');
+    body=`
+      <div class="card">
+        <div class="card-title">Выбери нишу клиента</div>
+        <div class="niche-grid">${nbtns}</div>
+        ${selectedNiche?`<div class="kbox">Кейс для ниши «${NICHES[selectedNiche].label}» подставится в момент презентации.</div>`:''}
+        <button class="start-btn" onclick="go('start')" style="margin-top:4px">Начать звонок →</button>
+      </div>`;
+  } else {
+    const speech=node.isValuePitch
+      ?`"Именно это мы и закрываем. Наш ИИ-бот отвечает клиентам моментально — в любое время, по любому каналу. Задаёт нужные вопросы, фиксирует заявку и передаёт менеджеру уже готового клиента.\n\nИз нашей практики: ${getNicheCase()}\n\nВсё это без найма дополнительных сотрудников."`
+      :(node.speech||'');
+
+    const nicheTag=selectedNiche?`<div class="niche-tag">📌 ${NICHES[selectedNiche].label}</div>`:'';
+    const choiceBtns=node.choices.map(c=>
+      `<button class="choice ${c.cls||''}" onclick="go('${c.next}')">${c.label}</button>`
+    ).join('');
+
+    body=`
+      <div class="stage-badge">${node.stage}</div>
+      <div class="card">
+        ${nicheTag}
+        <div class="card-title">${node.title}</div>
+        <div class="divhr"></div>
+        ${speech?`<div class="say"><div class="say-lbl">// говоришь</div>${speech}</div>`:''}
+        <div class="tip">💡 ${node.tip}</div>
+        ${node.isValuePitch?getNicheDemo():''}
+        ${node.kbox?`<div class="kbox">📱 <b>Сообщение МОП в WhatsApp:</b><br><br>${node.kbox}${node.kboxWa?`<div class="copy-box" style="margin-top:10px"><span class="copy-text" id="wa-mop">https://wa.me/77071461500</span><button class="copy-btn" onclick="copyText('wa-mop',this)">Копировать номер WA</button></div><a class="wa-send-btn" href="https://wa.me/77071461500" target="_blank" style="margin-top:6px">Открыть WA лидоруб →</a>`:''}</div>`:''}
+        <div class="choice-lbl">Реакция клиента:</div>
+        <div class="choices">${choiceBtns}</div>
+      </div>`;
+  }
+
+  app.innerHTML=`<div class="prog-bar">${dots}</div>${backBtn}${body}`;
+}
+
+function go(id){history.push(current);current=id;renderScript();window.scrollTo(0,60)}
+function goBack(){if(history.length>0){current=history.pop();renderScript()}}
+function selectNiche(k){selectedNiche=k;renderScript()}
+
+// ====== DEMOS ======
+function renderDemos(){
+  const g=document.getElementById('demo-grid');
+  g.innerHTML=DEMOS.map((d,i)=>`
+    <div class="demo-card">
+      <div class="demo-nis">${d.nis}</div>
+      <div class="demo-name">${d.name}</div>
+      <a class="demo-link" href="${d.link}" target="_blank">Открыть демо →</a>
+      <div class="copy-box" style="margin-top:6px">
+        <span class="copy-text" id="demo-${i}" style="font-size:11px">${d.link}</span>
+        <button class="copy-btn" onclick="copyText('demo-${i}',this)">Копировать</button>
+      </div>
+      <a class="wa-send-btn" href="https://wa.me/?text=${encodeURIComponent('Привет! Вот демо-бот по вашей нише — нажмите START и напишите первым: '+d.link)}" target="_blank">Отправить в WA</a>
+    </div>`).join('');
+}
+
+// ====== COPY ======
+function copyText(id, btn){
+  const el=document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(()=>{
+    const orig=btn.textContent;
+    btn.textContent='✓ Скопировано';
+    btn.style.background='var(--success)';
+    btn.style.color='#fff';
+    btn.style.borderColor='var(--success)';
+    setTimeout(()=>{btn.textContent=orig;btn.style.background='';btn.style.color='';btn.style.borderColor=''},2000);
+  });
+}
+
+// ====== COUNTER ======
+const CNT_CATS=[
+  {key:'total',   label:'Всего звонков', btn:'+ Звонок',    cls:''},
+  {key:'interested',label:'Заинтересовались',btn:'+ Интерес',cls:'blue'},
+  {key:'wa',      label:'Дали WA / ждут',btn:'+ Передал WA',cls:'green'},
+  {key:'callback',label:'Перезвон',       btn:'+ Перезвон', cls:'warn'},
+  {key:'no',      label:'Отказ',          btn:'+ Отказ',    cls:'red'},
+];
+
+function loadCnt(){
+  const saved=localStorage.getItem('paida_cnt');
+  return saved?JSON.parse(saved):{total:0,interested:0,wa:0,callback:0,no:0};
+}
+function saveCnt(c){localStorage.setItem('paida_cnt',JSON.stringify(c))}
+function renderCounter(){
+  const c=loadCnt();
+  const row=document.getElementById('counter-row');
+  row.innerHTML=CNT_CATS.map(cat=>`
+    <div class="cnt-box">
+      <div class="cnt-num">${c[cat.key]}</div>
+      <div class="cnt-lbl">${cat.label}</div>
+      <button class="cnt-btn ${cat.cls}" onclick="addCnt('${cat.key}')">${cat.btn}</button>
+    </div>`).join('');
+  const conv=c.total>0?Math.round(c.wa/c.total*100):0;
+  document.getElementById('counter-summary').innerHTML=
+    `Звонков: <b>${c.total}</b> · Интерес: <b>${c.interested}</b> · Передано МОП: <b>${c.wa}</b> · Перезвон: <b>${c.callback}</b> · Отказ: <b>${c.no}</b><br>Конверсия в WA: <b>${conv}%</b>`;
+}
+function addCnt(key){const c=loadCnt();c[key]++;saveCnt(c);renderCounter()}
+function resetCounter(){if(confirm('Сбросить счётчик?')){localStorage.removeItem('paida_cnt');renderCounter()}}
+
+// ====== OBJECTIONS ======
+const OBJECTIONS=[
+  {title:"«Дорого, 200 тысяч — это много»",answer:`<b>Ответ:</b> Установка разовая — платите один раз. Обслуживание от 50 000/мес — меньше зарплаты одного менеджера. Бот работает 24/7 без отпуска и больничных. <b>Окупается за 2–3 месяца.</b><br><br>Точный расчёт — менеджер посчитает индивидуально.`},
+  {title:"«Нашли дешевле / другие предлагают меньше»",answer:`<b>Ответ:</b> Дешевле — значит проще: кнопочный бот, без понимания контекста, без CRM. Наш ИИ понимает свободный текст, голос, работает по вашим скриптам.<br><br>Наши клиенты пробовали дешёвые решения — потом пришли к нам.`},
+  {title:"«Нет времени разбираться»",answer:`<b>Ответ:</b> Настройка на нашей стороне — вам нужно только заполнить анкету. Запуск 5–15 дней. После — бот работает сам, вы тратите меньше времени, не больше.`},
+  {title:"«Это сложно, мы не разбираемся»",answer:`<b>Ответ:</b> Вам не нужно разбираться — это наша работа. Мы как электрики: вы не знаете как устроена проводка, но свет горит. Всё настраиваем и сдаём под ключ.`},
+  {title:"«ИИ не заменит живого человека»",answer:`<b>Ответ:</b> Бот не заменяет — он берёт рутину: ответить ночью, задать уточняющие вопросы, зафиксировать заявку. Менеджер подключается к уже тёплому клиенту. <b>Люди занимаются деньгами, бот — рутиной.</b>`},
+  {title:"«Какие гарантии?»",answer:`<b>Ответ:</b> 10 дней тестирования после запуска — бесплатно исправляем всё что не так. Плюс 1 месяц гарантии. Возврат в первые 10 дней.`},
+  {title:"«У нас нет CRM»",answer:`<b>Ответ:</b> Без CRM тоже работаем — заявки приходят в рабочий чат в WhatsApp или Telegram. Быстрый старт без сложных внедрений. Захотите CRM — подключим.`},
+  {title:"«У нас мало заявок»",answer:`<b>Ответ:</b> Когда заявок мало — каждая на счету. Потерять одного клиента ночью — это реальные деньги. Бот стоит меньше одного несостоявшегося заказа в месяц.`},
+  {title:"«Почему демо в Telegram, а не в WhatsApp?»",answer:`<b>Ответ:</b> Демо в Telegram — регистрация бесплатная, можем показать быстро. <b>В рабочей версии бот будет в вашем WhatsApp и Instagram на вашем номере</b> — всё как вам нужно.`},
+  {title:"«Скиньте КП»",answer:`<b>Ответ:</b> Конечно. Разрешите пару вопросов — чтобы КП было под вас, а не общее. Какая ниша? Сколько заявок в месяц? Как общаетесь с клиентами — звонки или переписка?<br><br>После — «Вам в WhatsApp удобно скинуть?» и отправляй ссылку на КП.`},
+];
+
+function renderObjGrid(){
+  const g=document.getElementById('obj-grid');
+  g.innerHTML=OBJECTIONS.map(o=>`
+    <div class="obj-card">
+      <div class="obj-lbl">Возражение</div>
+      <div class="obj-title">${o.title}</div>
+      <div class="obj-answer">${o.answer}</div>
+    </div>`).join('');
+}
+
+// ====== CASES ======
+const CASES=[
+  {nis:"Детский центр",name:"Bala Boom — Астана",stats:["1006 диалогов / апрель","200+ заявок авто","13 862 сообщений"],text:"Бот принимал заявки на посещение, уведомлял менеджера. Менеджер получал готовых клиентов.",pitch:"«Детский центр — бот принял 200+ заявок за месяц без участия администратора»"},
+  {nis:"HoReCa / оптовые поставки",name:"I HoReCa — Астана",stats:["91 диалог","951 функция выполнена","Сбор заказов 24/7"],text:"Бот собирал предварительные заказы, сохранял данные клиентов. На каждый диалог — 10+ автоматических действий.",pitch:"«Оптовый поставщик — 951 действие за месяц без менеджера»"},
+  {nis:"Типография",name:"Типография ТОП — Алматы",stats:["120 диалогов","Расчёт цены в чате","57 функций"],text:"Бот рассчитывал стоимость флаеров, баннеров, коробок прямо в WhatsApp по параметрам клиента.",pitch:"«Типография — бот сам считает цену заказа прямо в WhatsApp»"},
+  {nis:"Производство упаковки",name:"Полиграф Сервис — Уральск",stats:["387 диалогов","Квалификация по типу","Передача лидов МОП"],text:"Бот квалифицировал запросы по типу продукции и передавал готовый лид менеджеру.",pitch:"«Производство — бот квалифицировал 380+ входящих и передал горячих лидов»"},
+  {nis:"Розница / краски",name:"GSLeader Tikkurila — Алматы",stats:["93 диалога","43 запроса цен","34 уведомления МОП"],text:"Бот консультировал по ценам, уведомлял менеджера о горячих клиентах.",pitch:"«Магазин красок — бот консультирует по ценам и ассортименту 24/7»"},
+  {nis:"Логистика / транспорт",name:"JEBE Транс — Казахстан",stats:["2 бота в связке","Автозаполнение таблиц","Диспетчер в WhatsApp"],text:"Первый бот заполняет таблицу рейсов. Второй отвечает клиентам как диспетчер по данным из таблицы.",pitch:"«Транспортная компания — два бота заменили рутину диспетчера полностью»"},
+  {nis:"Ворота / навесы",name:"Бест Ворота — Актобе, Астана",stats:["Заявки 24/7","Сбор параметров","Передача замерщику"],text:"Бот уточняет размеры и тип заказа, передаёт заявку с параметрами замерщику.",pitch:"«Производство на заказ — бот собирает параметры и передаёт заявку мастеру»"},
+  {nis:"Опт / металл",name:"Royal Металл — Астана",stats:["Опт и розница","15 функций поиска","Уведомление МОП"],text:"Бот принимает запросы на металлопрокат, уточняет марку и объём, уведомляет менеджера.",pitch:"«Металлобаза — бот принимает заявки и передаёт нужные параметры менеджеру»"},
+  {nis:"Дизайн-агентство",name:"ArtMagik — Актобе",stats:["Квалификация входящих","Сбор данных клиента"],text:"Бот квалифицирует входящие и собирает данные клиента до первого контакта с менеджером.",pitch:"«Агентство — бот фильтрует входящие и готовит клиента к разговору с менеджером»"},
+  {nis:"Стоматология",name:"СауТис — Актобе (сеть)",stats:["Запись 24/7","Напоминания","Ответы на FAQ"],text:"Бот записывает пациентов, отправляет напоминания, отвечает на типовые вопросы.",pitch:"«Стоматология — бот ведёт запись пациентов и отправляет напоминания автоматически»"},
+];
+const CASES_SOON=[
+  {nis:"Фитнес / спорт",text:"Запись на пробные занятия, расписание, напоминания."},
+  {nis:"Школы / обучение",text:"Обработка лидов с рекламы, запись на пробный урок."},
+  {nis:"Доставка / еда",text:"Приём заказов, уточнение адреса, передача на кухню."},
+  {nis:"Салон красоты",text:"Запись на услуги, напоминания, ответы по прайсу."},
+  {nis:"Недвижимость",text:"Квалификация лидов, передача риелтору с данными."},
+  {nis:"Авто / сервис",text:"Запись на ремонт, уточнение марки и проблемы."},
+];
+
+function renderCases(){
+  const g=document.getElementById('case-grid');
+  const ready=CASES.map(c=>`
+    <div class="case-card">
+      <div class="case-nis">${c.nis}</div>
+      <div class="case-name">${c.name}</div>
+      <div class="case-stat">${c.stats.map(s=>`<span class="case-num">${s}</span>`).join('')}</div>
+      <div class="case-text">${c.text}</div>
+      <div class="case-pitch">🎯 В звонке: ${c.pitch}</div>
+    </div>`).join('');
+  const soon=CASES_SOON.map(c=>`
+    <div class="case-card" style="opacity:.5;border-style:dashed">
+      <div class="case-nis">${c.nis}</div>
+      <div class="case-name" style="color:var(--text3)">Кейс готовится</div>
+      <div class="case-stat"><span style="font-size:11px;background:var(--surface2);color:var(--text3);border:1px solid var(--border);padding:2px 8px;border-radius:20px;font-weight:600">скоро</span></div>
+      <div class="case-text">${c.text}</div>
+    </div>`).join('');
+  g.innerHTML=ready+soon;
+}
+
+// ====== FAQ ======
+const FAQ=[
+  {cat:"Продукт",q:"Что такое Paida Bot простыми словами?",a:"ИИ-бот который отвечает вашим клиентам в WhatsApp и Instagram вместо менеджера. Работает 24/7, принимает заявки, задаёт уточняющие вопросы, передаёт готового клиента вам. Как виртуальный менеджер, только дешевле и без выходных."},
+  {cat:"Продукт",q:"Чем отличается от обычного чат-бота с кнопками?",a:"Обычный бот работает по кнопкам — клиент выбирает из вариантов. Наш ИИ понимает свободный текст и голосовые, помнит контекст разговора, отвечает как живой человек. Плюс интегрируется с CRM и таблицами."},
+  {cat:"Продукт",q:"Какие каналы поддерживает?",a:"WhatsApp, Instagram, Telegram, сайт (виджет), ВКонтакте, Авито, Jivo. На старте обычно запускаем WhatsApp + Instagram."},
+  {cat:"Продукт",q:"Почему демо в Telegram, а не в WhatsApp?",a:"Демо в Telegram — регистрация бесплатная, можем показать быстро. В рабочей версии бот работает в WhatsApp и Instagram клиента на его номере — всё как нужно."},
+  {cat:"Цены",q:"Сколько стоит?",a:"Разработка от 200 000 тг — разовая оплата. Обслуживание от 50 000 тг/мес (включает токены GPT и поддержку). Точная сумма зависит от функций — менеджер считает индивидуально."},
+  {cat:"Цены",q:"Почему нужно платить каждый месяц?",a:"В обслуживание входят токены GPT (стоимость ИИ-ответов), поддержка платформы, обновления и технические изменения. Это как хостинг — пока бот работает, обслуживание продолжается."},
+  {cat:"Цены",q:"Есть ли скидки?",a:"При предоплате обслуживания: 5% за 3 мес, 10% за 6 мес, 12% за 9 мес, 15% за 12 мес. Оплата установки 50/50."},
+  {cat:"Внедрение",q:"Сколько времени занимает настройка?",a:"5–15 рабочих дней с момента оплаты. После — 10 дней тестирования, исправляем всё что нужно."},
+  {cat:"Внедрение",q:"Что нужно от клиента для запуска?",a:"Бизнес-аккаунт WhatsApp, Instagram (с Facebook), Gmail. Заполненная анкета — мы пришлём шаблон."},
+  {cat:"Процессы",q:"Кому не стоит продавать?",a:"Бизнесам с кассовыми разрывами, без трафика и рекламы, отрицающим ИИ, ждущим 100% гарантий. Не трать время — это не наш клиент."},
+  {cat:"Процессы",q:"Что делать после звонка?",a:"Зафиксировать в базе: имя, ниша, город, реакция. МОП пишет в WhatsApp в течение 5 минут. Перезвон — поставить напоминание."},
+  {cat:"Процессы",q:"Что передавать МОП после звонка?",a:"Имя, ниша, город, что заинтересовало, какие возражения были, договорённость. МОП продолжает без повторных вопросов."},
+  {cat:"Казахский язык",q:"Клиент ответил по-казахски — что делать?",a:"Большинство понимают русский — продолжай спокойно. Если не понимает, сам скажет. Главная цель — получить согласие на WA-переписку. Наш МОП-бот на казахском работает хорошо."},
+  {cat:"Казахский язык",q:"Ключевые фразы на казахском",a:"<b>Сәлем!</b> — Привет<br><b>Уақытыңыз барма?</b> — Есть время?<br><b>WhatsApp-та жазамын</b> — Напишу в WhatsApp<br><b>Менеджер хабарласады</b> — Менеджер свяжется<br><b>Рахмет!</b> — Спасибо"},
+];
+
+function renderFaq(filter=''){
+  const list=document.getElementById('faq-list');
+  const f=filter.toLowerCase();
+  const filtered=FAQ.filter(i=>!f||i.q.toLowerCase().includes(f)||i.a.toLowerCase().includes(f)||i.cat.toLowerCase().includes(f));
+  const cats=[...new Set(filtered.map(i=>i.cat))];
+  list.innerHTML=cats.map(cat=>`
+    <div class="faq-cat">${cat}</div>
+    ${filtered.filter(i=>i.cat===cat).map(item=>`
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">${item.q}<span class="arr">▾</span></div>
+        <div class="faq-a">${item.a}</div>
+      </div>`).join('')}
+  `).join('')||'<div style="color:var(--text3);font-size:14px;padding:16px 0">Ничего не найдено</div>';
+}
+function toggleFaq(el){el.classList.toggle('open');el.nextElementSibling.classList.toggle('visible')}
+function filterFaq(v){renderFaq(v)}
+
+// ====== INIT ======
+renderScript();
+renderDemos();
+renderObjGrid();
+renderCases();
+renderFaq();
+renderCounter();
+</script>
+</body>
+</html>
